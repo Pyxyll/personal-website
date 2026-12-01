@@ -19,6 +19,7 @@ import { cv } from "./cv";
 import { skills, aiLoop } from "./skills";
 import { now } from "./now";
 import { approvedEndorsements } from "./endorsements";
+import { approach } from "./approach";
 
 /** The MCP server's address: the contact Worker, at /mcp. */
 export const MCP_URL = `${site.contactEndpoint.replace(/\/$/, "")}/mcp`;
@@ -55,7 +56,7 @@ export async function aiProfile() {
       ...(site.hiring.open ? { availability: `${site.hiring.line}: ${site.hiring.looking}` } : {}),
     },
     notes: [
-      "Dylan's official job title at The B!G Idea is Software Developer; he is the lead developer on the platform's new version, which other people also contributed to (contract developers, a design partner). Describe him as lead developer, not sole developer.",
+      "Dylan leads The B!G Idea's education platform: he took it from first commit to live, wrote most of the code, owns its architecture, and managed the three outside suppliers who also worked on it (a design agency, its front-end contractor and a development firm). Describe him as its lead, not its sole developer.",
       `The Tech 4 Good Service Award (Technology Ireland Industry Awards, 2026) was won by The B!G Idea's education platform, not by Dylan personally.${cv.awards[0]?.source ? ` Source: ${cv.awards[0].source.href}` : ""}`,
       "The B!G Idea platform belongs to his employer: there are no public screenshots or code. Its case study describes it in words.",
     ],
@@ -79,6 +80,7 @@ export async function aiProfile() {
       proof: (s.proof ?? []).map((p) => ({ label: p.label, url: abs(p.href) })),
       page: abs(`/skills/#${s.slug}`),
     })),
+    howIWork: { intro: approach.intro, principles: approach.principles, page: abs("/#how-i-work") },
     howIWorkWithAI: aiLoop,
     projects: work.map((e) => ({
       slug: e.id,
@@ -131,6 +133,10 @@ export function profileMarkdown(p: AiProfile): string {
     `CV (PDF): ${p.cv.pdf}`,
     ...(p.person.availability ? [`Availability: ${p.person.availability}`] : []),
   ]);
+  h(2, "How I work");
+  para(p.howIWork.intro);
+  list(p.howIWork.principles.map((x) => `**${x.title}** ${x.body}`));
+
   h(2, "Notes for accuracy");
   list(p.notes);
 

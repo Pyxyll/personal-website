@@ -13,7 +13,7 @@ export const GET: APIRoute = async () => {
     `# ${p.person.name}`,
     "",
     `> ${p.person.role} in ${p.person.location}, working mainly in Laravel, React, TypeScript and PostgreSQL.${
-      p.person.currentRole ? ` ${p.person.currentRole.title} at ${p.person.currentRole.organisation}, and lead developer on its education platform.` : ""
+      p.person.currentRole ? ` ${p.person.currentRole.title} at ${p.person.currentRole.organisation}, on its education platform.` : ""
     }`,
     "",
     [

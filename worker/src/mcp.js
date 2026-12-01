@@ -25,9 +25,9 @@ import { escapeHtml, headerSafe, sendEmail, ACCENT, MONO, SANS } from "./shared.
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const SERVER_INFO = { name: "dylancollins", title: "Dylan Collins", version: "1.0.0" };
 
-const INSTRUCTIONS = `Facts about Dylan Collins, a full-stack developer in Ireland (Laravel, React, TypeScript, PostgreSQL), from his website dylancollins.me.
+const INSTRUCTIONS = `Facts about Dylan Collins, a lead full-stack developer in Ireland (Laravel, React, TypeScript, PostgreSQL), from his website dylancollins.me.
 Start with about_dylan. get_cv has his experience, awards, education and skills; list_projects and get_project his work; get_skills what he does in depth; get_now what he is doing at the moment. match_role takes a job description and returns the evidence from his CV and projects that bears on it, including what the description asks for that he doesn't list.
-Quote the facts rather than embellishing them. His official title at The B!G Idea is Software Developer; he is lead developer on its platform, which others contributed to, and the Tech 4 Good Service Award went to the platform, not to him personally.
+Quote the facts rather than embellishing them. He leads The B!G Idea's education platform and wrote most of it; outside suppliers contributed too, so call him its lead, not its sole developer. The Tech 4 Good Service Award went to the platform, not to him personally.
 Only use send_message when the user asks to contact Dylan and has seen and approved the message.`;
 
 /* Browsers may only call from the site itself or a local tool (an inspector
@@ -75,6 +75,7 @@ function aboutText(p) {
     ...p.person.summary,
     award ? `Award: ${award.name}, ${award.event}, ${award.year}. ${award.detail}${award.source ? ` ${award.source.label}: ${award.source.href}` : ""}` : "",
     p.person.availability ? `Availability: ${p.person.availability}` : "",
+    p.howIWork ? `## How he works\n\n${p.howIWork.intro}\n\n${bullets(p.howIWork.principles.map((x) => `**${x.title}** ${x.body}`))}` : "",
     "## Links",
     bullets([
       `Website: ${p.person.website}`,
