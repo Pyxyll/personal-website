@@ -49,7 +49,7 @@ export const skills: Skill[] = [
     title: "Web apps and platforms",
     tagline: "Software with real users, roles and data behind it.",
     body:
-      "At The B!G Idea I'm the lead developer on the platform schools across Ireland use: five kinds of user, each with their own dashboard and permissions, on Laravel, React and PostgreSQL. I wrote most of it, from the data model to the design system, and it went from first commit to live in schools in eight months, shipped in phases rather than one big reveal.",
+      "At The B!G Idea I lead the platform schools across Ireland use: five kinds of user, each with their own dashboard and permissions, on Laravel, React and PostgreSQL. I wrote most of it, from the data model to the design system, and it went from first commit to live in schools in eight months, shipped in phases rather than one big reveal.",
     practice: [
       "Data modelling, and migrations off legacy systems",
       "Accounts, roles and permissions",

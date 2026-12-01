@@ -15,6 +15,7 @@ import WorkCard from "../components/WorkCard.astro";
 import ArchiveCard from "../components/ArchiveCard.astro";
 import Endorsement from "../components/Endorsement.astro";
 import NowPlate from "../components/NowPlate.astro";
+import HowIWork from "../components/HowIWork.astro";
 import { getCollection } from "astro:content";
 import { personSchema, websiteSchema } from "../lib/schema";
 import { skills } from "../lib/skills";
@@ -84,21 +85,22 @@ const moreWork = orderedWork.slice(4);
             <div class="flex flex-col gap-6 max-w-2xl">
               <div class="flex flex-col gap-2 lift lift-2">
                 <p class="text-lg sm:text-xl text-ink">
-                  Full-stack developer in Ireland.
+                  Lead full-stack developer in Ireland.
                 </p>
-                {/* Range first, then what I'm doing now. "Software", not "web
-                    platforms": the work runs from servers to native desktop
-                    apps. The award line is the claim, not the citation: the
-                    award's full name and The B!G Idea are on the first work
-                    card, which is the evidence. It went to the platform, not to
-                    me, so it qualifies the platform. Shown only while
-                    lib/cv.ts lists an award. */}
+                {/* Range first, then the other half of the job, then what I'm
+                    doing now. "Software", not "web platforms": the work runs
+                    from servers to native desktop apps. The award line is the
+                    claim, not the citation: the award's full name and The B!G
+                    Idea are on the first work card, which is the evidence. It
+                    went to the platform, not to me, so it qualifies the
+                    platform. Shown only while lib/cv.ts lists an award. */}
                 <p class="text-base sm:text-lg text-ink-dim">
                   Over ten years of building software, from servers to native
-                  desktop apps.
+                  desktop apps, and of finding out what the people using it
+                  actually need.
                   {award && (
                     <>
-                      {" "}Right now I'm the lead developer on an <a href={award.href ?? "/cv/"} class="ilink"><span class="whitespace-nowrap">award-winning</span> education platform</a>{" "}
+                      {" "}Right now I lead development of an <a href={award.href ?? "/cv/"} class="ilink"><span class="whitespace-nowrap">award-winning</span> education platform</a>{" "}
                       used in schools across Ireland.
                     </>
                   )}
@@ -169,6 +171,20 @@ const moreWork = orderedWork.slice(4);
         )}
       </div>
 
+      {/* ── How I work ───────────────────────────────────────────────────
+          Straight after the work, so the next thing after what I built is
+          how I went about it. Someone else vouching for it closes the
+          section: the quote is about exactly this. Only quotes the person
+          has cleared (see lib/endorsements.ts); with none cleared, the
+          plate stands alone. */}
+      <div class="flex flex-col gap-24 sm:gap-32">
+        <div id="how-i-work" class="scroll-mt-24" data-reveal>
+          <SectionHeader title="How I work." />
+          <HowIWork />
+        </div>
+        {endorsement && <Endorsement endorsement={endorsement} />}
+      </div>
+
       {/* ── What I do ────────────────────────────────────────────────── */}
       <div data-reveal>
         <SectionHeader>
@@ -198,12 +214,6 @@ const moreWork = orderedWork.slice(4);
         <SectionHeader title="Where I've done it." />
         <ExperiencePlate />
       </div>
-
-      {/* ── In someone else's words ──────────────────────────────────────
-          Straight after the experience, so the last thing before the close
-          is someone else vouching for it. Only quotes the person has cleared
-          (see lib/endorsements.ts); with none cleared, the block is gone. */}
-      {endorsement && <Endorsement endorsement={endorsement} />}
 
       {/* ── Now ──────────────────────────────────────────────────────── */}
       <div data-reveal>

@@ -1,0 +1,43 @@
+---
+/**
+ * How I work: the habits, each with the place it showed up.
+ *
+ * A plate on the same hairlines and corner joints as the skills plate. The
+ * first cell runs the full width and says what the rest are for, a size up,
+ * the way the CV's profile opens. Then six cells, three across, each a habit
+ * and its evidence. They are not a sequence, so there is no rail between
+ * them, and they are not links, so no arrow: the one way on is the button in
+ * the plate's foot, to the case study where every example comes from.
+ *
+ * Each title ends in the accent full stop, as every heading on the site does.
+ */
+import CornerNodes from "./CornerNodes.astro";
+import ArrowIcon from "./ArrowIcon.astro";
+import { approach } from "../lib/approach";
+
+const stop = (title: string) => (title.endsWith(".") ? [title.slice(0, -1), true] as const : [title, false] as const);
+---
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 border-t border-l border-rule">
+  <div class="relative md:col-span-2 lg:col-span-12 border-b border-r border-rule p-6 sm:p-8 lg:p-10">
+    <CornerNodes />
+    <p class="m-0 max-w-4xl text-lg sm:text-xl leading-relaxed text-ink">{approach.intro}</p>
+  </div>
+
+  {approach.principles.map((p) => {
+    const [words, dot] = stop(p.title);
+    return (
+      <div class="relative flex flex-col gap-2 border-b border-r border-rule p-6 lg:col-span-4">
+        <CornerNodes />
+        <h3 class="text-lg font-semibold tracking-tight leading-snug m-0">
+          {words}{dot && <span class="text-accent">.</span>}
+        </h3>
+        <p class="text-sm text-ink-dim leading-relaxed m-0">{p.body}</p>
+      </div>
+    );
+  })}
+
+  <div class="flex justify-end md:col-span-2 lg:col-span-12 border-b border-r border-rule px-6 sm:px-8 py-5">
+    <a href={approach.proof.href} class="btn btn-secondary btn-sm">{approach.proof.label}<ArrowIcon /></a>
+  </div>
+</div>

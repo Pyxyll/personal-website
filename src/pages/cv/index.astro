@@ -256,15 +256,30 @@ const pageDesc =
           <SectionHeader title="Projects." />
           <ul class="plate list-none m-0 p-0 rounded-[6px] border border-rule">
             {projects.map((entry, i) => (
-              <li class:list={["plate-row", i > 0 && "border-t border-rule"]}>
-                <a href={new URL(`/work/${entry.id}/`, site.url).toString()} class="project-row group grid grid-cols-1 md:grid-cols-12 gap-x-8 gap-y-1.5 px-6 sm:px-8 py-5 transition-colors hover:bg-paper-2">
-                  <h3 class="role-title md:col-span-4 lg:col-span-3 m-0 text-lg font-semibold tracking-tight leading-snug">{entry.data.title}</h3>
-                  <p class="md:col-span-7 lg:col-span-8 m-0 text-base leading-relaxed text-ink-dim print:hidden">{entry.data.summary}</p>
-                  <p class="hidden print:block m-0">{entry.data.tagline ?? entry.data.summary}</p>
-                  <span aria-hidden="true" class="hidden md:flex md:col-span-1 justify-end pt-1 text-accent transition-transform group-hover:translate-x-1 print:hidden">
-                    <ArrowIcon />
-                  </span>
-                </a>
+              <li class:list={["plate-row project-row group relative grid grid-cols-1 md:grid-cols-12 gap-x-8 gap-y-1.5 px-6 sm:px-8 py-5 transition-colors hover:bg-paper-2", i > 0 && "border-t border-rule"]}>
+                {/* The name is the link, stretched over the whole row, so the
+                    row still clicks through to the case study while the code
+                    link inside it stays a link of its own. */}
+                <h3 class="role-title md:col-span-4 lg:col-span-3 m-0 text-lg font-semibold tracking-tight leading-snug">
+                  <a href={new URL(`/work/${entry.id}/`, site.url).toString()} class="project-link">{entry.data.title}</a>
+                </h3>
+                <div class="md:col-span-7 lg:col-span-8 flex flex-col items-start gap-3 print:hidden">
+                  <p class="m-0 text-base leading-relaxed text-ink-dim">{entry.data.summary}</p>
+                  {entry.data.repo && (
+                    <a href={entry.data.repo} target="_blank" rel="noopener" class="btn btn-secondary btn-sm relative z-[1]">
+                      <SocialIcon name="github" class="h-4 w-4" />The code
+                    </a>
+                  )}
+                </div>
+                {/* On paper: the one-line description, and the code's address
+                    written out, since a printed link can't be clicked. */}
+                <p class="hidden print:block m-0">
+                  {entry.data.tagline ?? entry.data.summary}
+                  {entry.data.repo && <> <a href={entry.data.repo}>{bare(entry.data.repo)}</a></>}
+                </p>
+                <span aria-hidden="true" class="hidden md:flex md:col-span-1 justify-end pt-1 text-accent transition-transform group-hover:translate-x-1 print:hidden">
+                  <ArrowIcon />
+                </span>
               </li>
             ))}
           </ul>
@@ -315,6 +330,20 @@ const pageDesc =
 </Base>
 
 <style>
+  /* The project name's link covers its whole row. */
+  .project-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .project-link:focus-visible {
+    outline: none;
+  }
+  .project-row:has(.project-link:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
   /* On paper the plates lose their boxes and the sections close up: the
      sheet is type on white, the way a CV should be. Chips become a plain
      run of names. */
@@ -417,16 +446,25 @@ const pageDesc =
       content: ",";
       margin-right: 0.3rem;
     }
-    /* A project to a line: its name, then its one-line description. */
+    /* A project to a line: its name, then its one-line description and
+       the code's address, run in as one sentence so a long name wraps like
+       text instead of pushing the rest onto a line of its own. */
     :global(.cv) .project-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 0.5rem;
-      align-items: baseline;
+      display: block;
+    }
+    :global(.cv) .project-row > h3,
+    :global(.cv) .project-row > p {
+      display: inline;
+    }
+    :global(.cv) .project-row > h3 {
+      margin-right: 0.35rem;
     }
     :global(.cv) .project-row h3::after {
       content: " ·";
       font-weight: 400;
+    }
+    :global(.cv) .project-link::after {
+      content: none;
     }
     :global(.cv) .chips :global(.chip-icon) {
       display: none;
