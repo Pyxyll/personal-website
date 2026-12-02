@@ -135,7 +135,7 @@ export const aiLoop = [
   {
     title: "Read every line",
     body:
-      "Nothing merges because a model said so. Tests, type checks and my own review are the gate, and the decisions that are expensive to get wrong stay with a person.",
+      "Nothing merges until the tests and type checks pass and I've reviewed it myself. On the education platform I lead, agents never touch student data.",
   },
 ];
 

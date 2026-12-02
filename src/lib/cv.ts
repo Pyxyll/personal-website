@@ -1,5 +1,10 @@
 // Single source of truth for the CV.
 //
+// The CV comes first and the site follows it. It is the document that gets
+// read when someone decides whether to call, so it's written as a CV: how I
+// thought and led, not a list of what I built. The site is where someone goes
+// digging after that, and the case studies carry the detail.
+//
 // /cv/ renders from this, the homepage's experience strip reads the first few
 // roles from it, and `npm run cv:pdf` prints /cv/ to public/dylan-collins-cv.pdf.
 // So the web CV and the PDF cannot drift apart: edit here, run the script,
@@ -16,12 +21,72 @@ export interface Role {
   start: string;
   /** "Present" for the current role. */
   end: string;
+  /** Exact months for the homepage timeline, when `start` and `end` are
+   *  shown as bare years on purpose. A bare year would draw the bar to the
+   *  end of that year, past the start of the next role. */
+  timeline?: { start: string; end: string };
   /** One line on what the job was. Optional: older roles can go without. */
   summary?: string;
   /** What I did there. Lead with outcomes, three to seven lines. */
   points: string[];
+  /** The same points under headings, for a role with enough of them that a
+   *  reader needs telling what each run of bullets shows. When it's set,
+   *  `points` is these flattened, for anything that wants a plain list. */
+  groups?: { title: string; points: string[] }[];
   stack: string[];
 }
+
+/** A personal project as the CV puts it: what it shows, in one line. The
+ *  name, the case study and the code link come from the work entry. */
+export interface CvProject {
+  slug: string;
+  line: string;
+}
+
+/** The current role's bullets, under headings that follow Niamh's review:
+ *  claim the lead, one example beyond the brief, decisions with the reason
+ *  for each, and where AI is and isn't used. Twelve bullets, no more: the
+ *  site's case study has the rest (Heartbeat, live chat, the migration).
+ *  The wording was settled in the PDF (VectorCraft, v14, 2026-12-01) and
+ *  ported here: change it in both or neither.
+ *
+ *  Plain sentences, the way you'd tell a colleague. Each starts with what I
+ *  did and ends on a fact. No colon reveals, no "rather than", no three-part
+ *  flourishes: those are the rhythms that make a CV read machine-written. */
+const bigIdea = [
+  {
+    title: "Leading the project",
+    points: [
+      "Led the platform's rebuild as its primary developer: one Laravel, React and TypeScript app used in secondary schools across Ireland by students, teachers, mentors, partner companies and programme staff. Launched in August 2026, eight months from first commit. Own its architecture, data model and deployment.",
+      "Managed three external suppliers: a design agency, its front-end contractor and a development firm. Made the final technical calls and reviewed all deliverables against coding standards I authored. Worked through each design with the agency and took their suggestions on board.",
+      "Built the CI pipeline that lets other developers ship safely. About 1,200 tests run in GitHub Actions on every pull request, and the build fails if a new admin page has no permission rule.",
+      "Author technical specifications for developers and designers, and technical reporting for the board. Train staff and users on the platform, and am developing SOPs for independent operation.",
+      "Worked through features and requirements with teachers and programme staff, starting from their pain points, such as classroom dynamics and student engagement.",
+      "Inherited the legacy WordPress platform, built by others and heavily reliant on ACF, and kept it live until the rebuild launched. Removed plugin bloat, added features users needed, and hardened it after a security incident. Cut issue reports by about 92% and page navigation times by about 15%.",
+    ],
+  },
+  {
+    title: "Beyond the brief",
+    points: [
+      "Built ticketing into the platform on my own initiative, as staff wouldn't adopt another paid tool. It replaced issue reports scattered across email, Google Chat and Monday.com with one tracked intake queue, ready for external developers.",
+      "Expanded a brief to fix the programme's email into a self-service mail engine with scheduled and batched sends. The legacy WordPress mail had poor deliverability, and every change required a developer.",
+    ],
+  },
+  {
+    title: "Decisions",
+    points: [
+      "Designed out student accounts entirely. Teams join through a teacher-controlled, rotatable link, minimising the data held on children, and external developers work only on anonymised data.",
+      "Scoped the launch to what schools needed in August and deferred a second programme to protect a fixed teacher-onboarding window.",
+      "Architected the platform for multiple programmes, so Youthreach now runs on it without a rebuild.",
+    ],
+  },
+  {
+    title: "Responsible AI",
+    points: [
+      "Use Claude Code agents for code, tests, documentation and code review, with no access to student data. All AI output passes the test suite and personal review before merge. Run models locally where privacy matters (see Shot In The Dark).",
+    ],
+  },
+];
 
 export interface Award {
   name: string;
@@ -53,19 +118,20 @@ export interface Study {
 
 export const cv = {
   /** Shown as "Updated" on /cv/. Bump it when the content changes. */
-  updated: "2026-11-30",
+  updated: "2026-12-01",
+
+  /** The line under the name on paper: title, what I do, where. */
+  headline: "Lead Developer · Full-stack web platforms, from scoping to live · Ireland",
 
   /** Where the generated PDF lives, relative to the site root. */
   pdf: "/dylan-collins-cv.pdf",
 
-  /** Three short paragraphs. The first is the one a recruiter reads: what I
-      lead and what came of it. The second is the other half of the job,
-      with the evidence. The third is how I use AI, and where I trained.
-      No adjectives about myself; the examples carry it. */
+  /** One paragraph, the length a recruiter reads in full: what I work on,
+      what I own and decide on the current platform, who I explain it to, and
+      how I use AI. No "I" or "my": the CV's profile convention. The role's
+      own section tells the rest. */
   summary: [
-    "Lead full-stack developer with more than ten years of building software, from servers to native desktop apps. I lead The B!G Idea's education platform: I took it from first commit to live in schools across Ireland in eight months, wrote most of it, and managed the three outside suppliers who worked on it. It won the Tech 4 Good Service Award in November 2026.",
-    "Good code is half the job. The other half is finding out what people need, which isn't always what they ask for, and seeing what the whole thing needs before anyone asks. It's why students on the platform have no accounts, and why it has a ticketing system nobody asked for.",
-    "I use AI agents every day, for code, tests, documentation and reviews, and I'm the gate: nothing merges until the tests pass and I've reviewed it. BSc (Level 7) in Multimedia Applications Development from SETU Waterford, with Distinction.",
+    "Lead developer working across web platforms, Linux infrastructure and native desktop apps. Led the build of The B!G Idea's award-winning education platform, owning its architecture and delivery, and managing its external suppliers. Set technical direction, own release scope, and decide the platform's approach to data minimisation. Translate technical work for staff, schools and the board. Use AI agents daily under defined guardrails, with all output reviewed before merge. Maintain open-source Rust tools for the Linux desktop.",
   ],
 
   experience: [
@@ -77,49 +143,25 @@ export const cv = {
       start: "Jun 2024",
       end: "Present",
       summary:
-        "An all-Ireland education charity whose programme runs in secondary schools. I lead the platform that students, teachers and industry mentors use to take part.",
-      /* Leadership first, then the decisions and why, then what I built that
-         nobody asked for, then how it's kept safe. Others worked on it too:
-         "led" and "wrote most of it", never "sole" or "built it alone". */
-      points: [
-        "Led the platform's rebuild from first commit to live in schools in eight months (August 2026): one Laravel, React and TypeScript app for five kinds of user. Own its architecture, data model and deployment, and wrote most of the code.",
-        "Managed three outside suppliers directly: a design agency, its front-end contractor, and a development firm whose developers took tickets I assigned to spread the load. Wrote the conventions they worked from, reviewed what came in, and reworked the contractor's components into the platform's own library and colour system.",
-        "Decided students would have no accounts: teams work from a link their teacher can rotate, so the platform holds far less data on under-18s. Took it through an independent GDPR and safeguarding readiness review.",
-        "Asked to fix the programme's long-running email problems, built a mail engine rather than patching templates: date-keyed and batched sends on Redis queues, with templates staff edit without a developer.",
-        "Built a ticketing system nobody had asked for. Issues used to reach me secondhand, by email, Google Chat and Monday.com; now users log them on the platform, and staff log theirs there or straight from Google Chat.",
-        "Came up with Heartbeat, the first real system for reading the health of a programme cycle, added real-time team chat and presence over WebSockets to keep students engaged, and connected the platform to Monday.com over its GraphQL API.",
-        "Scoped the launch to what schools needed by August, cutting what could go, and kept the old WordPress platform running and improving meanwhile: about 15% faster, with issue reports down by about 92%.",
-        "Built it to stay safe as it grows: about 1,200 tests on every pull request, a build that fails if an admin page has no permission rule, approval-gated deploys, and an anonymised copy of the data for outside developers.",
-        "Use AI agents for code, tests, docs and reviews. I'm the gate: nothing merges without passing the tests and my review.",
-        "Led the response to a security incident on the old platform, restoring service and hardening it against future attacks.",
-      ],
-      stack: ["Laravel", "PHP", "React", "TypeScript", "Inertia", "PostgreSQL", "Redis", "GraphQL", "Tailwind", "WordPress"],
+        "An all-Ireland charity running a creative thinking programme in secondary schools.",
+      groups: bigIdea,
+      points: bigIdea.flatMap((g) => g.points),
+      stack: ["Laravel", "PHP", "React", "TypeScript", "Inertia", "PostgreSQL", "Redis", "Tailwind", "WordPress"],
     },
     {
       title: "Freelance Web Developer and Sysadmin",
       org: "Self-employed",
       location: "Remote",
-      start: "Sep 2014",
-      end: "Jun 2024",
-      summary: "Client work alongside study and my other roles.",
+      start: "2014",
+      end: "2024",
+      timeline: { start: "Sep 2014", end: "Jun 2024" },
+      summary: "Project-based work alongside other jobs and study, mostly from 2020 onwards.",
       points: [
-        "Built custom internal web applications and client websites, from the first conversation to launch.",
-        "Created command-line tooling to automate internal workflows.",
-        "Migrated client infrastructure to AWS, and maintained the Linux and Windows servers it ran on.",
-        "Handled the client communication and the project management myself.",
+        "Ran client projects end to end as sole contractor, covering client relationships, project management and delivery.",
+        "Delivered a branded booking and management portal for a hotel chain, along with client websites and command-line tools that automated internal workflows.",
+        "Migrated client infrastructure to AWS, and administered the underlying Linux and Windows servers.",
       ],
       stack: ["Node.js", "PHP", "Docker", "AWS", "Linux", "Bash"],
-    },
-    {
-      title: "College At Home Advisor",
-      org: "Apple",
-      location: "Remote",
-      start: "Jul 2023",
-      end: "Oct 2023",
-      points: [
-        "Remote technical support for iOS customers: more than 1,000 cases resolved, with 99% customer satisfaction.",
-      ],
-      stack: ["Technical support", "iOS"],
     },
     {
       title: "Web Services Admin and IT Support",
@@ -128,11 +170,9 @@ export const cv = {
       start: "Jun 2018",
       end: "Sep 2020",
       points: [
-        "Owned web projects end to end: gathered client requirements, wrote proposals and quotes, and coordinated designers and developers through to delivery.",
-        "Delivered about 35 websites (e-commerce, bookings and brochure sites) on time and within budget.",
-        "Troubleshooting and technical support.",
+        "Scoped and quoted about 35 client websites (shops, booking and brochure sites), then coordinated the designers and developers who delivered them.",
       ],
-      stack: ["Web development", "Documentation", "IT support"],
+      stack: [],
     },
   ] as Role[],
 
@@ -143,7 +183,7 @@ export const cv = {
       event: "Technology Ireland Industry Awards",
       year: "2026",
       detail:
-        "Won by The B!G Idea's education platform, which I lead.",
+        "Won by The B!G Idea's education platform.",
       href: "/work/learning-platform/",
       /* Technology Ireland's own winners page stops at 2025 so far; swap
          this for it once the 2026 list is up. */
@@ -159,26 +199,38 @@ export const cv = {
       award: "BSc in Multimedia Applications Development",
       level: "Level 7",
       result: "Distinction",
-      school: "South East Technological University, Waterford",
+      school: "SETU Waterford",
       start: "2022",
       end: "2025",
       detail:
-        "A computing degree combining software development with creative media and UX design. Strongest modules: JavaScript (100%), Front-end Web Development (98%), UX Design (96%), Web Application Development (90%), System Administration (80%).",
+        "A computing degree combining software development with creative media and UX design.",
     },
   ] as Study[],
 
   /** Grouped, most-used first within each group. Only what I'd happily be
-      questioned on in an interview: if it isn't, it comes off. */
+      questioned on in an interview, and each one shown in use somewhere on the
+      CV: a skill with nothing behind it comes off. `plain` rows
+      are ways of working, not tools, so they're set in the body font: the
+      code font is for the names of real software. */
   skills: [
+    { group: "Leadership", plain: true, items: ["Scoping and prioritisation", "Supplier and contractor management", "Technical direction"] },
     { group: "Languages", items: ["TypeScript", "JavaScript", "PHP", "SQL", "Rust", "Bash"] },
-    { group: "Front-end", items: ["React", "Inertia", "Astro", "Tailwind CSS", "three.js"] },
-    { group: "Back-end", items: ["Laravel", "Node.js", "REST", "GraphQL", "WebSockets", "WordPress"] },
+    { group: "Front-end", items: ["React", "Inertia", "Tailwind CSS"] },
+    { group: "Back-end", items: ["Laravel", "Node.js", "WordPress"] },
     { group: "Data", items: ["PostgreSQL", "MySQL", "Redis"] },
-    { group: "Infrastructure", items: ["Linux", "Docker", "GitHub Actions", "nginx", "Coolify", "Cloudflare Workers"] },
-    { group: "Practices", items: ["CI/CD", "Automated testing", "Data modelling", "Accessibility (WCAG)", "GDPR", "Security hardening"] },
-    { group: "Leading", items: ["Supplier management", "Scoping and backlogs", "Requirements gathering", "Code review", "Onboarding and documentation", "Safeguarding by design"] },
-    { group: "AI", items: ["Claude Code", "Agentic workflows", "MCP", "Ollama and local models"] },
+    { group: "Infrastructure", items: ["Linux", "Docker", "AWS", "GitHub Actions"] },
+    { group: "Practices", plain: true, items: ["CI/CD", "Automated testing", "Code review", "Data modelling", "Technical documentation", "Safeguarding", "Security hardening"] },
+    { group: "AI", items: ["Claude Code", "Ollama and local models"] },
   ],
+
+  /** Personal projects, in this order, each as one line on what it shows.
+      The B!G Idea platform isn't here: it's the first role. */
+  projects: [
+    { slug: "cosmic-ext-control-center", line: "A control centre for the COSMIC desktop, written in Rust and packaged for Arch, Debian and Fedora. Six releases in five weeks, driven largely by user-reported issues." },
+    { slug: "cosmic-toys", line: "A PowerToys-style toolbox for COSMIC, in Rust. Began as a colour picker to fill a gap in the desktop." },
+    { slug: "shot-in-the-dark", line: "Renames screenshots using a vision model on my own GPU, so the images never leave my machine." },
+    { slug: "bootleg", line: "A custom streaming stack: OBS overlays, Twitch and Discord bots, and a native OBS plugin in C++ and Qt. Built in twelve days and in active use." },
+  ] as CvProject[],
 
   /** One line, as it would read on paper. */
   interests: "3D printing, PC building, walking, cooking, travel, and Japanese history.",

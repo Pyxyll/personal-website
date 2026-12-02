@@ -328,6 +328,11 @@
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
   color: #ffffff;
 }
+/* A way of working rather than a tool: body font, since mono is kept for
+   the names of real software. */
+.chip-plain {
+  font-family: var(--font-sans);
+}
 /* The award, on the lead card: the one solid white thing on the pink. */
 .chip-award {
   height: 1.75rem;

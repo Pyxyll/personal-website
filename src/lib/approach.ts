@@ -15,13 +15,13 @@ export interface Principle {
 export const approach = {
   /** Opens the section, larger than the rest. */
   intro:
-    "Good code is half the job. The other half is finding out what people need, which isn't always what they ask for, and seeing what the whole thing needs before anyone asks. Six habits I work by, and where each one showed up on The B!G Idea's platform.",
+    "Most of my job is writing code, and a lot of the rest is finding out what the people using it need. These are six habits I work by, each with the place it showed up on The B!G Idea's platform.",
 
   principles: [
     {
-      title: "Solve the problem, not the request.",
+      title: "Find the problem first.",
       body:
-        "People describe the fix they've already pictured, so I look for the problem under it. The programme had always struggled with email, and my brief was to find a fix. Rather than patch the templates, I built a mail engine that staff now run themselves.",
+        "People often describe the fix they've already pictured, so I look for the problem under it. My brief was to fix the programme's email. The old WordPress mail had poor deliverability, and every change to it waited on a developer, so I built a mail engine of scheduled and batched sends that staff now run themselves.",
     },
     {
       title: "Hold only what you need.",
@@ -31,22 +31,22 @@ export const approach = {
     {
       title: "Look past the brief.",
       body:
-        "Issues used to reach me secondhand, by email, Google Chat and Monday.com. Nobody asked for a ticketing system, so I built one into the platform, and issues now land in one place, logged by the person who hit them.",
+        "Issues used to reach me secondhand, by email, Google Chat and Monday.com, and the informal way of tracking them drifted. Nobody asked for a ticketing system, and staff wouldn't have taken up another paid tool just to log issues, so I built one into the platform they already used. Every issue and request now lands in one place, and the whole organisation handles them the same way.",
     },
     {
-      title: "Ship in steps, keep the lights on.",
+      title: "Keep the old system running.",
       body:
-        "I kept the old platform running and improving while its replacement was built: faster, with issue reports down about 92%. The new one launched in August with what schools needed, after we cut what could go.",
+        "I inherited a WordPress platform built by others and heavily reliant on ACF, and the programme ran on it. I removed plugin bloat, added features users needed and kept it running while its replacement was built. Issue reports fell by about 92%, and page navigation got about 15% faster. The new platform launched in August with everything schools needed.",
     },
     {
-      title: "Make the right way the easy way.",
+      title: "Write the rules down.",
       body:
-        "Three outside suppliers worked on the platform with me. They worked from written conventions and one backlog, everything they sent was reviewed, and the build refuses any admin page without a permission rule. Getting it right shouldn't depend on remembering.",
+        "Three external suppliers worked on the platform with me, from coding standards I wrote. I made the final technical calls and reviewed everything they sent, and worked through each design with the agency. The build also fails if an admin page has no permission rule, so nobody has to remember to add one.",
     },
     {
-      title: "The agent types. I decide.",
+      title: "Check what AI writes.",
       body:
-        "I use AI agents for code, tests, documentation and reviews, and I'm the gate: nothing merges until the tests pass and I've reviewed it. Calls that are expensive to get wrong, like what the platform holds about young people, stay with a person.",
+        "I use AI agents for code, tests, documentation and code review. Nothing they write merges until it passes the tests and I've reviewed it, and they never touch student data.",
     },
   ] as Principle[],
 

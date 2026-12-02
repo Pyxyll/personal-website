@@ -37,22 +37,32 @@ const hasPdf = existsSync(join(process.cwd(), "public", cv.pdf));
 const updatedDate = new Date(cv.updated);
 const updated = new Intl.DateTimeFormat("en-IE", { year: "numeric", month: "long", day: "numeric" }).format(updatedDate);
 
-/* The projects worth a line on a CV are the ones chosen for the homepage, in
-   the same order. */
-const projects = (await getCollection("work"))
-  .filter((e) => e.data.featured !== undefined)
-  .sort((a, b) => a.data.featured! - b.data.featured!);
+/* The CV's own pick of projects, each with the line it gets on a CV, joined
+   to its work entry for the name, the case study and the code. */
+const work = await getCollection("work");
+const projects = cv.projects.flatMap((p) => {
+  const entry = work.find((e) => e.id === p.slug);
+  return entry ? [{ entry, line: p.line }] : [];
+});
+
+/* A role's bullets, under their headings when it has them. */
+const groupsOf = (role: (typeof cv.experience)[number]) => role.groups ?? [{ title: "", points: role.points }];
 
 /* "Present" reads better lower case mid-sentence; a month keeps its capital. */
 const span = (start: string, end: string) => `${start} to ${end === "Present" ? "present" : end}`;
 /* On paper, the range every CV parser expects. */
 const range = (start: string, end: string) => `${start} – ${end}`;
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+/* Hyphenated words, split out so paper never breaks a line at their hyphen:
+   pdftotext joins "teacher-" and "onboarding" across a line break into
+   "teacheronboarding", which a parser then can't match. Odd indexes are the
+   hyphenated words. */
+const hyphenated = (text: string) => text.split(/(\S+-\S+)/g);
 
 const pageUrl = new URL("/cv/", site.url).toString();
 const pageTitle = "CV · Dylan Collins";
 const pageDesc =
-  "Full-stack developer in Ireland: experience, education and skills, on one page. Laravel, React, TypeScript, PostgreSQL, Linux, and AI tooling.";
+  "Lead full-stack developer in Ireland. Experience, decisions, skills and projects on one page, with Laravel, React, TypeScript, PostgreSQL and Linux.";
 ---
 
 <Base title={pageTitle} description={pageDesc} ogType="profile">
@@ -109,7 +119,7 @@ const pageDesc =
       sending to employers; the public PDF has no number. */}
   <header class="cv-paper hidden print:block mb-5">
     <p class="text-[2rem] font-black tracking-tight leading-none m-0">{site.author.name}</p>
-    <p class="text-[13px] mt-2 mb-0">{site.author.role} · Laravel, React, TypeScript, PostgreSQL · {site.author.country}</p>
+    <p class="text-[13px] mt-2 mb-0">{cv.headline}</p>
     <p class="text-[11px] mt-1.5 mb-0">
       <a href={`mailto:${site.author.email}`}>{site.author.email}</a><span id="cv-phone"></span> · <a href={site.url}>{bare(site.url)}</a> · <a href={site.social.linkedin}>{bare(site.social.linkedin)}</a> · <a href={site.social.github}>{bare(site.social.github)}</a>
     </p>
@@ -158,20 +168,29 @@ const pageDesc =
 
               {role.summary && <p class="m-0 text-base leading-relaxed text-ink-dim max-w-4xl">{role.summary}</p>}
 
-              <ul class="points m-0 p-0 list-none flex flex-col gap-2 max-w-4xl">
-                {role.points.map((point) => (
-                  <li class="flex gap-3 text-base leading-relaxed">
-                    {/* One line tall and centred, so the mark sits on the
-                        first line's middle at any size, screen or paper. */}
-                    <span class="flex h-[1lh] shrink-0 items-center" aria-hidden="true"><span class="h-[5px] w-[5px] bg-accent"></span></span>
-                    <span>{point}</span>
-                  </li>
+              <div class="role-groups flex flex-col gap-5 max-w-4xl">
+                {groupsOf(role).map((group) => (
+                  <div class="role-group flex flex-col gap-2">
+                    {group.title && <h4 class="m-0 text-[15px] font-semibold tracking-tight text-ink">{group.title}</h4>}
+                    <ul class="points m-0 p-0 list-none flex flex-col gap-2">
+                      {group.points.map((point) => (
+                        <li class="flex gap-3 text-base leading-relaxed">
+                          {/* One line tall and centred, so the mark sits on the
+                              first line's middle at any size, screen or paper. */}
+                          <span class="flex h-[1lh] shrink-0 items-center" aria-hidden="true"><span class="h-[5px] w-[5px] bg-accent"></span></span>
+                          <span>{hyphenated(point).map((part, i) => (i % 2 ? <span class="print:whitespace-nowrap">{part}</span> : part))}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
 
-              <ul class="chips flex flex-wrap gap-1.5 m-0 p-0 list-none" aria-label="Stack">
-                {role.stack.map((tech) => <li class="chip"><TechIcon name={tech} />{tech}</li>)}
-              </ul>
+              {role.stack.length > 0 && (
+                <ul class="chips flex flex-wrap gap-1.5 m-0 p-0 list-none" aria-label="Stack">
+                  {role.stack.map((tech) => <li class="chip"><TechIcon name={tech} />{tech}</li>)}
+                </ul>
+              )}
             </li>
           ))}
         </ol>
@@ -235,10 +254,13 @@ const pageDesc =
           <dl class="m-0">
             {cv.skills.map((set, i) => (
               <div class:list={["plate-row skills-row grid grid-cols-1 md:grid-cols-12 gap-x-8 gap-y-2.5 px-6 sm:px-8 py-5", i > 0 && "border-t border-rule"]}>
-                <dt class="md:col-span-3 lg:col-span-2 text-[13px] text-ink-faint md:pt-1">{set.group}</dt>
+                {/* The colon is for paper only. Some PDF viewers copy a label
+                    and the list beside it with nothing between them
+                    ("LanguagesTypeScript"); a colon keeps them apart. */}
+                <dt class="md:col-span-3 lg:col-span-2 text-[13px] text-ink-faint md:pt-1">{set.group}<span class="hidden print:inline">:</span></dt>
                 <dd class="md:col-span-9 lg:col-span-10 m-0">
                   <ul class="chips flex flex-wrap gap-1.5 m-0 p-0 list-none">
-                    {set.items.map((item) => <li class="chip"><TechIcon name={item} />{item}</li>)}
+                    {set.items.map((item) => <li class:list={["chip", "plain" in set && set.plain && "chip-plain"]}><TechIcon name={item} />{item}</li>)}
                   </ul>
                 </dd>
               </div>
@@ -255,7 +277,7 @@ const pageDesc =
         <section class="break-inside-avoid" data-reveal>
           <SectionHeader title="Projects." />
           <ul class="plate list-none m-0 p-0 rounded-[6px] border border-rule">
-            {projects.map((entry, i) => (
+            {projects.map(({ entry, line }, i) => (
               <li class:list={["plate-row project-row group relative grid grid-cols-1 md:grid-cols-12 gap-x-8 gap-y-1.5 px-6 sm:px-8 py-5 transition-colors hover:bg-paper-2", i > 0 && "border-t border-rule"]}>
                 {/* The name is the link, stretched over the whole row, so the
                     row still clicks through to the case study while the code
@@ -264,18 +286,18 @@ const pageDesc =
                   <a href={new URL(`/work/${entry.id}/`, site.url).toString()} class="project-link">{entry.data.title}</a>
                 </h3>
                 <div class="md:col-span-7 lg:col-span-8 flex flex-col items-start gap-3 print:hidden">
-                  <p class="m-0 text-base leading-relaxed text-ink-dim">{entry.data.summary}</p>
+                  <p class="m-0 text-base leading-relaxed text-ink-dim">{line}</p>
                   {entry.data.repo && (
                     <a href={entry.data.repo} target="_blank" rel="noopener" class="btn btn-secondary btn-sm relative z-[1]">
                       <SocialIcon name="github" class="h-4 w-4" />The code
                     </a>
                   )}
                 </div>
-                {/* On paper: the one-line description, and the code's address
-                    written out, since a printed link can't be clicked. */}
+                {/* On paper: the same line, and the code's address written
+                    out, since a printed link can't be clicked. */}
                 <p class="hidden print:block m-0">
-                  {entry.data.tagline ?? entry.data.summary}
-                  {entry.data.repo && <> <a href={entry.data.repo}>{bare(entry.data.repo)}</a></>}
+                  {line}
+                  {entry.data.repo && <> <a href={entry.data.repo} class="whitespace-nowrap">{bare(entry.data.repo)}</a></>}
                 </p>
                 <span aria-hidden="true" class="hidden md:flex md:col-span-1 justify-end pt-1 text-accent transition-transform group-hover:translate-x-1 print:hidden">
                   <ArrowIcon />
@@ -297,7 +319,9 @@ const pageDesc =
       )}
 
       {/* ── REFERENCES ───────────────────────────────────────────────── */}
-      <section class="break-inside-avoid" data-reveal>
+      {/* Web only. On paper "available on request" is a line every reader
+          assumes, and the space goes to the work. */}
+      <section class="break-inside-avoid print:hidden" data-reveal>
         <SectionHeader title="References." />
         <div class="plate rounded-[6px] border border-rule">
           <p class="plate-row m-0 px-6 sm:px-8 py-6 text-base text-ink-dim">
@@ -347,7 +371,64 @@ const pageDesc =
   /* On paper the plates lose their boxes and the sections close up: the
      sheet is type on white, the way a CV should be. Chips become a plain
      run of names. */
+  /* Allo (joshpuckett/allo at b37d6d1, SIL OFL 1.1, licence beside the
+     files) for the printed CV. Chrome embeds a font in a PDF as ordinary
+     text only when it is static and has TrueType outlines; a variable font
+     or Allo's own static OTFs (CFF outlines) come out as Type 3, every glyph
+     a drawn shape, which CV parsers and editors read badly. So these four
+     are cut from AlloVariable.ttf at Allo's static defaults:
+       fonttools varLib.instancer AlloVariable.ttf wght=400 opsz=14 ROND=50 --static
+     and the same at 500, 600 and 700, each given the name table of the
+     matching official static OTF (and no STAT). So the PDF names its fonts
+     Allo-Regular, Allo-Bold and so on, and an editor with Allo installed
+     opens the text as text. Only print uses them; the web page never
+     downloads them. */
+  @font-face {
+    font-family: "Allo";
+    src: url("/fonts/allo/Allo-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Allo";
+    src: url("/fonts/allo/Allo-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Allo";
+    src: url("/fonts/allo/Allo-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Allo";
+    src: url("/fonts/allo/Allo-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: block;
+  }
+
   @media print {
+    /* One family on paper. */
+    :global(:root) {
+      --font-sans: "Allo", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: "Allo", ui-sans-serif, system-ui, sans-serif;
+    }
+    /* No OpenType substitutions on paper: no stylistic sets (the site's
+       "ss01" gives Allo a single-storey a), no tabular figures, no
+       ligatures or contextual alternates. Each of those draws a glyph with
+       no letter behind it, and CV parsers built on pdfminer or pypdf read it
+       as a private-use character: "Dylan" came out as "Dyln" and every
+       date lost its year. Plain glyphs extract as plain text. */
+    :global(*) {
+      font-feature-settings: normal !important;
+      font-variant-ligatures: none !important;
+      font-variant-numeric: normal !important;
+    }
     :global(.cv) :global(.framed-rail) {
       display: none;
     }
@@ -419,6 +500,16 @@ const pageDesc =
     :global(.cv) .points {
       gap: 0.1rem;
     }
+    :global(.cv) .role-groups {
+      gap: 0.3rem;
+    }
+    :global(.cv) .role-group {
+      gap: 0.1rem;
+    }
+    :global(.cv) .role-group h4 {
+      font-size: 12px;
+      line-height: 1.4;
+    }
     :global(.cv) .points li {
       line-height: 1.4;
     }
@@ -442,6 +533,12 @@ const pageDesc =
     }
     /* A comma list, which is what a parser splits on. The comma goes after
        a word, so a line that wraps does not start with one. */
+    /* Skills on paper are read, not scanned for code: body font, body ink. */
+    :global(.cv) .skills-row .chips :global(.chip) {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--color-ink);
+    }
     :global(.cv) .chips :global(.chip:not(:last-child))::after {
       content: ",";
       margin-right: 0.3rem;
