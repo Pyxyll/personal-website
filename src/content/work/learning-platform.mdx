@@ -1,7 +1,7 @@
 ---
 title: "The B!G Idea platform"
-summary: "The All-Ireland education platform behind The B!G Idea's programme: students, teachers, industry mentors and partner companies in one Laravel and React application. I'm the lead developer."
-tagline: "Lead developer on an award-winning education platform."
+summary: "The All-Ireland education platform behind The B!G Idea's programme: students, teachers, industry mentors and partner companies in one Laravel and React application. I lead it."
+tagline: "The award-winning education platform I lead."
 category: "Web apps"
 role: "Lead developer"
 publishedAt: 2026-08-28
@@ -20,19 +20,32 @@ Ireland and Northern Ireland. Students work in teams on a project, teachers run
 it in class, and mentors from industry give feedback along the way. The
 platform is where all of that happens.
 
-The version I inherited was a WordPress site, extended well past what WordPress
-is for. I kept it running while I built its replacement, and the new platform
-went live in August 2026, eight months after the first commit. In November
+The version I inherited was a WordPress site built by others, extended well
+past what WordPress is for and heavily reliant on ACF. I ran it for a year and a
+half before the rebuild started: I removed plugin bloat, added features users
+needed and hardened it after a security incident. Issue reports fell by about
+92%, and page navigation got about 15% faster. I kept it running while I built
+its replacement, and the new platform went live in August 2026, eight months
+after the first commit. In November
 2026, The B!G Idea won the Tech 4 Good Service Award at the Technology
 Ireland Industry Awards for it.
 
 ## My part
 
-I'm the lead developer. I wrote most of the codebase, 686 of the 772 commits
-on main, and I own its data model, its service layer and the way it is built
-and deployed. When contract developers and an outside design partner joined, I
-scoped their work against a shared backlog, wrote the conventions and
-onboarding docs they worked from, and reviewed what came in.
+I lead it. I took it from first commit to live, wrote most of the codebase,
+686 of the 772 commits on main, and I own its data model, its service layer and
+the way it is built and deployed.
+
+Three external suppliers worked on it with me, at different points over the
+build, and I dealt with each of them directly. A design agency drew the
+screens in Figma. Its front-end contractor turned them into React and Tailwind
+components, which I then reworked into the platform's own component library,
+wired to its data and its colour system. And two developers from a development
+firm took tickets I assigned from the shared backlog, to spread the load. I
+wrote the coding standards and onboarding docs they all worked from, made the
+final technical calls and reviewed everything that came in. The designs came
+out of working through each one with the agency and taking its suggestions on
+board.
 
 ## At a glance
 
@@ -57,7 +70,9 @@ workarounds without flagging innocent words. Old support data is pruned on a
 schedule, and deleting an account anonymises what it leaves behind in the same
 transaction.
 
-**Email is a system, not a pile of templates.** The programme runs to the
+**Email is a system, not a pile of templates.** Email had always been a
+problem for the programme, and my brief was to find a fix. Patching templates
+would have fixed this year's emails, not the problem. The programme runs to the
 school year, so most of its mail is keyed to dates. I built an engine with
 typed triggers: events, dates in the programme timeline with an offset,
 digests, and manual sends, each with its own conditions and audiences. Repeats
@@ -69,10 +84,6 @@ students and staff each get their own colour, and every screen still comes from
 the same component library, with text colour picked for contrast
 automatically. A live design system page was the hand-off point for the design
 partner, so a fix to one dialog is a fix to all of them.
-
-**Real time where it earns it.** Presence, team chat with typing indicators,
-and the live slide position when a teacher presents in class, over Laravel
-Reverb.
 
 **Paper surveys, read by the platform.** Plenty of classrooms still do surveys
 on paper. Sheets print with registration marks, a photo of a completed sheet is
@@ -88,6 +99,33 @@ leads came across from WordPress through a dry-run-first import, with schools
 matched by roll number and a profile review on first login, so people could fix
 what the old system got wrong.
 
+## What nobody asked for
+
+**A ticketing system.** Issues used to reach me secondhand: by email to a
+colleague who passed it on, in Google Chat, or as a Monday.com item, and I'd
+answer each one wherever it had arrived. Nobody asked for a ticketing system,
+and staff wouldn't have taken up another paid tool just to log issues, so I
+built one into the platform they already used. Users log issues there now, and staff log
+theirs on the platform or straight from Google Chat with a command. The old,
+informal way of tracking issues tended to drift. Now every issue, request and
+question lands in one place, and the whole organisation handles them the same
+way.
+
+**Heartbeat.** The data to judge how a programme cycle was going was always
+in there, but there was never a real system for reading it. Heartbeat is that
+system: a read on the health of each programme cycle.
+
+**Real time, to keep students engaged.** Presence, team chat with typing
+indicators, and the live slide position when a teacher presents in class, over
+Laravel Reverb. None of it was in the brief; I added it to keep teams
+engaged.
+
+## What we left out
+
+The launch was scoped to what schools needed in August, and we cut what
+could go, like running a second programme on the platform. It went live with
+every function it needed.
+
 ## How it's built and run
 
 Laravel 12 on PHP 8.5, React 19 and TypeScript through Inertia, PostgreSQL,
@@ -99,6 +137,12 @@ full test suite against PostgreSQL. Every bug fix comes with a regression test.
 Deploys are started by hand, gated by an approval, built in CI, and take about
 a minute and a half. Contractors develop against an anonymised copy of the
 database, made by a command that refuses to run against production.
+
+## How I use AI on it
+
+I use AI agents for code, tests, documentation and code review, more of each
+as time goes on. Nothing they write merges until it passes the full test suite
+and my own review, and they never touch student data.
 
 ## What I can't show
 

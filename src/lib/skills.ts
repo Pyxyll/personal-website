@@ -49,7 +49,7 @@ export const skills: Skill[] = [
     title: "Web apps and platforms",
     tagline: "Software with real users, roles and data behind it.",
     body:
-      "At The B!G Idea I'm the lead developer on the platform schools across Ireland use: five kinds of user, each with their own dashboard and permissions, on Laravel, React and PostgreSQL. I wrote most of it, from the data model to the design system, and it went from first commit to live in schools in eight months, shipped in phases rather than one big reveal.",
+      "At The B!G Idea I lead the platform schools across Ireland use: five kinds of user, each with their own dashboard and permissions, on Laravel, React and PostgreSQL. I wrote most of it, from the data model to the design system, and it went from first commit to live in schools in eight months, shipped in phases rather than one big reveal.",
     practice: [
       "Data modelling, and migrations off legacy systems",
       "Accounts, roles and permissions",
@@ -135,7 +135,7 @@ export const aiLoop = [
   {
     title: "Read every line",
     body:
-      "Nothing merges because a model said so. Tests, type checks and my own review are the gate, and the decisions that are expensive to get wrong stay with a person.",
+      "Nothing merges until the tests and type checks pass and I've reviewed it myself. On the education platform I lead, agents never touch student data.",
   },
 ];
 
