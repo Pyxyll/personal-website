@@ -20,9 +20,13 @@ Ireland and Northern Ireland. Students work in teams on a project, teachers run
 it in class, and mentors from industry give feedback along the way. The
 platform is where all of that happens.
 
-The version I inherited was a WordPress site, extended well past what WordPress
-is for. I kept it running while I built its replacement, and the new platform
-went live in August 2026, eight months after the first commit. In November
+The version I inherited was a WordPress site built by others, extended well
+past what WordPress is for and heavily reliant on ACF. I ran it for a year and a
+half before the rebuild started: I removed plugin bloat, added features users
+needed and hardened it after a security incident. Issue reports fell by about
+92%, and page navigation got about 15% faster. I kept it running while I built
+its replacement, and the new platform went live in August 2026, eight months
+after the first commit. In November
 2026, The B!G Idea won the Tech 4 Good Service Award at the Technology
 Ireland Industry Awards for it.
 
@@ -32,14 +36,16 @@ I lead it. I took it from first commit to live, wrote most of the codebase,
 686 of the 772 commits on main, and I own its data model, its service layer and
 the way it is built and deployed.
 
-Three outside suppliers worked on it with me, at different points over the
+Three external suppliers worked on it with me, at different points over the
 build, and I dealt with each of them directly. A design agency drew the
 screens in Figma. Its front-end contractor turned them into React and Tailwind
 components, which I then reworked into the platform's own component library,
 wired to its data and its colour system. And two developers from a development
 firm took tickets I assigned from the shared backlog, to spread the load. I
-wrote the conventions and onboarding docs they all worked from, and reviewed
-everything that came in.
+wrote the coding standards and onboarding docs they all worked from, made the
+final technical calls and reviewed everything that came in. The designs came
+out of working through each one with the agency and taking its suggestions on
+board.
 
 ## At a glance
 
@@ -98,10 +104,12 @@ what the old system got wrong.
 **A ticketing system.** Issues used to reach me secondhand: by email to a
 colleague who passed it on, in Google Chat, or as a Monday.com item, and I'd
 answer each one wherever it had arrived. Nobody asked for a ticketing system,
-so I built one into the platform. Users log issues there now, and staff log
-theirs on the platform or straight from Google Chat with a command. It started
-as a way to stop issues going missing on their way to me; in time it will
-serve the whole team.
+and staff wouldn't have taken up another paid tool just to log issues, so I
+built one into the platform they already used. Users log issues there now, and staff log
+theirs on the platform or straight from Google Chat with a command. The old,
+informal way of tracking issues tended to drift. Now every issue, request and
+question lands in one place, and the whole organisation handles them the same
+way.
 
 **Heartbeat.** The data to judge how a programme cycle was going was always
 in there, but there was never a real system for reading it. Heartbeat is that
@@ -132,10 +140,9 @@ database, made by a command that refuses to run against production.
 
 ## How I use AI on it
 
-AI agents help with code, tests, documentation and reviews, more of each as
-time goes on. I'm the gate: nothing merges until it passes the full test suite
-and my own review. The calls that are expensive to get wrong, like what the
-platform holds about young people, stay with a person.
+I use AI agents for code, tests, documentation and code review, more of each
+as time goes on. Nothing they write merges until it passes the full test suite
+and my own review, and they never touch student data.
 
 ## What I can't show
 

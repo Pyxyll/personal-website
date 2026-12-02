@@ -6,7 +6,7 @@ export const site = {
   shortName: "Dylan Collins",
   title: "Dylan Collins · Lead full-stack developer",
   description:
-    "Lead full-stack developer in Ireland: over ten years of building software, from servers to native desktop apps, and of finding out what people actually need from it. Leading The B!G Idea's award-winning education platform.",
+    "Lead full-stack developer in Ireland. I lead development of The B!G Idea's education platform, which won the Tech 4 Good Service Award in November 2026, and I build software from Linux servers to native desktop apps.",
   url: "https://dylancollins.me",
   locale: "en_IE",
   language: "en-IE",

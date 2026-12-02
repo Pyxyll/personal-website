@@ -45,7 +45,7 @@ export async function aiProfile() {
     person: {
       name: site.author.name,
       role: site.author.role,
-      headline: `${site.author.role} · Laravel, React, TypeScript, PostgreSQL · ${site.author.country}`,
+      headline: cv.headline,
       location: site.author.country,
       email: site.author.email,
       website: site.url,
@@ -56,7 +56,7 @@ export async function aiProfile() {
       ...(site.hiring.open ? { availability: `${site.hiring.line}: ${site.hiring.looking}` } : {}),
     },
     notes: [
-      "Dylan leads The B!G Idea's education platform: he took it from first commit to live, wrote most of the code, owns its architecture, and managed the three outside suppliers who also worked on it (a design agency, its front-end contractor and a development firm). Describe him as its lead, not its sole developer.",
+      "Dylan leads The B!G Idea's education platform: he took it from first commit to live, wrote most of the code, owns its architecture, and managed the three external suppliers who also worked on it (a design agency, its front-end contractor and a development firm). Describe him as its lead, not its sole developer.",
       `The Tech 4 Good Service Award (Technology Ireland Industry Awards, 2026) was won by The B!G Idea's education platform, not by Dylan personally.${cv.awards[0]?.source ? ` Source: ${cv.awards[0].source.href}` : ""}`,
       "The B!G Idea platform belongs to his employer: there are no public screenshots or code. Its case study describes it in words.",
     ],
@@ -144,8 +144,13 @@ export function profileMarkdown(p: AiProfile): string {
   for (const r of p.cv.experience) {
     h(3, `${r.title}, ${r.org} (${r.start} – ${r.end}, ${r.location})`);
     if (r.summary) para(r.summary);
-    list(r.points);
-    para(`Stack: ${r.stack.join(", ")}`);
+    if (r.groups)
+      for (const g of r.groups) {
+        para(`**${g.title}**`);
+        list(g.points);
+      }
+    else list(r.points);
+    if (r.stack.length) para(`Stack: ${r.stack.join(", ")}`);
   }
 
   h(2, "Awards");

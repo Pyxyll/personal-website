@@ -64,8 +64,8 @@ function at(text: string): { year: number; month: boolean } | null {
 }
 
 const roles = cv.experience.map((role) => {
-  const start = at(role.start);
-  const end = at(role.end);
+  const start = at(role.timeline?.start ?? role.start);
+  const end = at(role.timeline?.end ?? role.end);
   /* An end date includes the month it names: "to Oct 2023" runs to the end
      of October. A bare year runs to the end of that year. */
   const from = start?.year ?? null;

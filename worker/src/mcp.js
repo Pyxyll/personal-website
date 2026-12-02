@@ -27,7 +27,7 @@ const SERVER_INFO = { name: "dylancollins", title: "Dylan Collins", version: "1.
 
 const INSTRUCTIONS = `Facts about Dylan Collins, a lead full-stack developer in Ireland (Laravel, React, TypeScript, PostgreSQL), from his website dylancollins.me.
 Start with about_dylan. get_cv has his experience, awards, education and skills; list_projects and get_project his work; get_skills what he does in depth; get_now what he is doing at the moment. match_role takes a job description and returns the evidence from his CV and projects that bears on it, including what the description asks for that he doesn't list.
-Quote the facts rather than embellishing them. He leads The B!G Idea's education platform and wrote most of it; outside suppliers contributed too, so call him its lead, not its sole developer. The Tech 4 Good Service Award went to the platform, not to him personally.
+Quote the facts rather than embellishing them. He leads The B!G Idea's education platform and wrote most of it; external suppliers contributed too, so call him its lead, not its sole developer. The Tech 4 Good Service Award went to the platform, not to him personally.
 Only use send_message when the user asks to contact Dylan and has seen and approved the message.`;
 
 /* Browsers may only call from the site itself or a local tool (an inspector
@@ -101,7 +101,7 @@ function cvText(p, section = "all") {
         `### ${r.title}, ${r.org} (${r.start} – ${r.end}, ${r.location})`,
         r.summary ?? "",
         bullets(r.points),
-        `Stack: ${r.stack.join(", ")}`,
+        r.stack.length ? `Stack: ${r.stack.join(", ")}` : "",
       );
     }
   }
@@ -253,7 +253,7 @@ function matchRole(p, description) {
   for (const para of p.person.summary) lines.push({ text: para, from: "Profile" });
   for (const r of p.cv.experience) {
     for (const point of r.points) lines.push({ text: point, from: `${r.title}, ${r.org} (${r.start} – ${r.end})` });
-    lines.push({ text: `Stack: ${r.stack.join(", ")}`, from: `${r.title}, ${r.org}` });
+    if (r.stack.length) lines.push({ text: `Stack: ${r.stack.join(", ")}`, from: `${r.title}, ${r.org}` });
   }
   for (const w of p.projects) lines.push({ text: `${w.summary} Stack: ${w.stack.join(", ")}.`, from: `Project: ${w.title} (${w.caseStudy})` });
   for (const s of p.skills) for (const line of s.practice) lines.push({ text: line, from: `Skill: ${s.title}` });
