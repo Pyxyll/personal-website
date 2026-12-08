@@ -1,0 +1,68 @@
+---
+title: "Sift"
+summary: "AI triage for an engineering team's ticket queue. Haiku sorts every ticket, Sonnet follows urgent ones into the code, and Opus checks what it finds. Measured against keyword rules, misses included."
+tagline: "AI triage for a ticket queue, measured."
+category: "AI"
+role: "Solo"
+publishedAt: 2026-12-08
+stack: ["Laravel", "React", "TypeScript", "PostgreSQL", "Claude API", "Docker"]
+---
+
+## What it is
+
+A proof of concept for adding AI to the ticket queue a team already has. It
+would sit on top of a tracker like Jira or Linear. In the demo, a small board
+stands in for one.
+
+The company in the demo, Larkspur, is made up: a booking and payments platform
+for fitness studios. It has a team, a backlog, docs, error logs and a small
+codebase with a git history, all written for the demo. Visitors report problems
+as Larkspur's customers and watch Sift handle them.
+
+## How a ticket moves
+
+1. Code removes names, emails, phone numbers and card details before any model
+   sees the ticket.
+2. Postgres finds open tickets that might be the same problem.
+3. Haiku sorts the ticket: category, part of the product, priority, and whether
+   it repeats an open one. Code checks the answer before using it.
+4. Urgent, security or unclear tickets go to Sonnet. It has eleven read-only
+   tools: past tickets, runbooks, the change log, service health, the docs,
+   error logs, and the code itself, with search, blame and diffs. It has to
+   cite what it found, and code throws away any citation a tool didn't return.
+5. Opus reviews the investigation against the records it cites.
+6. Code picks an engineer, sets a due time and tells them. The models never
+   change a ticket themselves.
+
+On the payout ticket in the demo, Sonnet went from the error to the change log
+to the diff, and found that a deploy the day before had undone an earlier fix.
+That took three turns and cost six cents, with every citation checked.
+
+## What the evaluation showed
+
+I scored it against keyword rules on 49 labelled tickets, then on two sets of
+tickets written after the prompt was tuned.
+
+- On the unseen tickets, Haiku got category, part and priority all right on 75
+  to 88% of them. The rules managed 8 to 47%. Haiku costs $0.18 per 1,000
+  tickets and matched Sonnet, which costs fourteen times as much.
+- Sonnet found the cause in 10 of 10 investigations. It cited the exact faulty
+  line in 4 of the 6 where the cause was in the code. In three cases with
+  nothing planted, it said so instead of inventing a cause.
+- Opus caught all three of the deliberately wrong investigations it was given.
+  It also flagged a mistake in my own test data: an error that started before
+  the change I'd blamed for it.
+- Giving Haiku the team's docs made its sorting worse on every test set, so it
+  sorts without them. Sonnet still reads them when it investigates.
+
+Every run, every miss and every change between runs is written up in the project's evaluation log.
+
+## What it isn't
+
+It isn't a product. Linear and Jira already offer AI triage, and Sentry goes
+from errors to code. For a real team I'd start with those. Sift is how I learned
+the moving parts, and how I'd check whether a feature like that works on a
+team's own tickets.
+
+The test sets are small, and I wrote both the tickets and the bugs, so the
+numbers come with ranges and caveats attached.
