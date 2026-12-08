@@ -92,7 +92,7 @@ export const skills: Skill[] = [
       "Firewalls, TLS and locked-down internal services",
       "Monitoring with alerts that reach a person",
     ],
-    tools: ["Linux", "Docker", "GitHub Actions", "nginx", "Apache", "Coolify", "Tailscale"],
+    tools: ["Linux", "Docker", "AWS", "GitHub Actions", "nginx", "Apache", "Coolify", "Tailscale"],
     proof: [
       { label: "VPS", href: "/work/vps/" },
     ],
@@ -102,48 +102,21 @@ export const skills: Skill[] = [
     title: "Working with AI",
     tagline: "The agent types. I read every line.",
     body:
-      "Most of what I ship now starts with a coding agent and ends with me reading every line of it. I give agents the project's conventions and its history, run several at once on reviews and large changes, and keep tests and my own review as the gate. I also build small tools on models directly, local ones included.",
+      "Most of what I ship now starts with a coding agent and ends with me reading every line of it. I give agents the project's conventions and history, and tests and my own review are the gate. I also build on models directly. Sift sorts and investigates tickets with three Claude models, and I measured it against keyword rules, misses included.",
     practice: [
       "Agentic coding on production work, every day",
       "Written guidelines and project memory, so an agent starts with context",
       "Parallel agents in separate worktrees for reviews, audits and large changes",
+      "Picking a model for each job, and measuring it against a simple baseline",
+      "Tool use with checked citations, spending limits and a fallback when a model fails",
       "Local models through Ollama when the data should not leave the machine",
-      "Connecting agents to the tools a team already uses",
+      "Connecting agents to the tools a team already uses, over MCP",
       "A human check on anything costly to get wrong",
     ],
-    tools: ["Claude Code", "Ollama", "MCP", "Local vision models"],
-    proof: [{ label: "Shot In The Dark", href: "/work/shot-in-the-dark/" }],
+    tools: ["Claude Code", "Claude API", "MCP", "Ollama", "Local vision models"],
+    proof: [
+      { label: "Sift", href: "/work/sift/" },
+      { label: "Shot In The Dark", href: "/work/shot-in-the-dark/" },
+    ],
   },
 ];
-
-/**
- * How a piece of work goes when an agent is doing some of the typing. Shown
- * on the homepage and under the AI entry on /skills/. A real sequence: these
- * happen in this order, which is why they are drawn joined up.
- */
-export const aiLoop = [
-  {
-    title: "Brief it properly",
-    body:
-      "An agent is only as good as what it is told. I keep a project's conventions, decisions and history written down where it can read them, so it starts from context and not from zero.",
-  },
-  {
-    title: "Split the work",
-    body:
-      "Reviews, audits and migrations divide well. Each part goes to its own agent in its own worktree, and a second pass checks the first before any of it reaches me.",
-  },
-  {
-    title: "Read every line",
-    body:
-      "Nothing merges until the tests and type checks pass and I've reviewed it myself. On the education platform I lead, agents never touch student data.",
-  },
-];
-
-/** The other half: a model as the feature, not the typist. Not a step in the
-    loop above, so it sits beside it rather than at the end of it. */
-export const aiBuild = {
-  title: "Building with models",
-  body:
-    "Where a model is the feature and not the typist, I keep it small and local where I can: one narrow job, on hardware I control.",
-  proof: { label: "Shot In The Dark", href: "/work/shot-in-the-dark/" },
-};
