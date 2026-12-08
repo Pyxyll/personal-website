@@ -16,7 +16,7 @@
 import { getCollection } from "astro:content";
 import { site } from "./site";
 import { cv } from "./cv";
-import { skills, aiLoop } from "./skills";
+import { skills } from "./skills";
 import { now } from "./now";
 import { approvedEndorsements } from "./endorsements";
 import { approach } from "./approach";
@@ -81,7 +81,6 @@ export async function aiProfile() {
       page: abs(`/skills/#${s.slug}`),
     })),
     howIWork: { intro: approach.intro, principles: approach.principles, page: abs("/#how-i-work") },
-    howIWorkWithAI: aiLoop,
     projects: work.map((e) => ({
       slug: e.id,
       title: e.data.title,
@@ -172,9 +171,6 @@ export function profileMarkdown(p: AiProfile): string {
     para(`Tools: ${s.tools.join(", ")}`);
     if (s.proof.length) para(`See: ${s.proof.map((x) => `[${x.label}](${x.url})`).join(", ")}`);
   }
-  h(3, "How I work with AI agents");
-  list(p.howIWorkWithAI.map((s) => `**${s.title}.** ${s.body}`));
-
   h(2, "Projects");
   for (const w of p.projects) {
     h(3, w.title);

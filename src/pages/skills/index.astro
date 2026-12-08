@@ -8,8 +8,9 @@
  * the line, the claim, what it looks like in practice, the tools, and the
  * pages that back it up. The drawing swaps sides down the page so the five
  * read as a run of spreads. In the homepage's order: the main thing first,
- * then the one to notice. Working with AI carries its method under it.
- * Everything comes from lib/skills.ts.
+ * then the one to notice. Everything comes from lib/skills.ts, except the
+ * closing list, which is the CV's own skills list from lib/cv.ts, so the two
+ * pages always agree.
  */
 import Base from "../../layouts/Base.astro";
 import Schema from "../../components/Schema.astro";
@@ -17,12 +18,12 @@ import PageHero from "../../components/PageHero.astro";
 import FramedSection from "../../components/FramedSection.astro";
 import SectionHeader from "../../components/SectionHeader.astro";
 import SkillSketch from "../../components/SkillSketch.astro";
-import StepTrack from "../../components/StepTrack.astro";
 import TechIcon from "../../components/TechIcon.astro";
 import ArrowIcon from "../../components/ArrowIcon.astro";
 import { webPageSchema, breadcrumbSchema } from "../../lib/schema";
 import { site } from "../../lib/site";
-import { skills, aiLoop } from "../../lib/skills";
+import { skills } from "../../lib/skills";
+import { cv } from "../../lib/cv";
 
 const ORDER = ["app", "ai", "website", "automation", "hosting"];
 const ordered = [...skills].sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
@@ -107,17 +108,32 @@ const pageDesc =
               </div>
             </div>
 
-            {/* The AI entry carries its method with it, because "I use AI"
-                says nothing until it says how. */}
-            {skill.slug === "ai" && (
-              <div class="mt-3 rounded-[6px] border border-rule p-6 sm:p-8 lg:p-10">
-                <h3 class="m-0 mb-7 text-lg font-semibold tracking-tight">How it goes</h3>
-                <StepTrack steps={aiLoop} />
-              </div>
-            )}
           </section>
         );
       })}
+
+      {/* The CV's skills list, word for word, so nothing on the CV is missing
+          from the site. */}
+      <section id="full-list" aria-labelledby="full-list-title" class="scroll-mt-28" data-reveal>
+        <SectionHeader>
+          <span id="full-list-title">Everything on my CV<span class="text-accent">.</span></span>
+        </SectionHeader>
+        <dl class="m-0 rounded-[6px] border border-rule">
+          {cv.skills.map((set, i) => (
+            <div class:list={["grid grid-cols-1 md:grid-cols-12 gap-x-8 gap-y-2.5 px-6 sm:px-8 py-5", i > 0 && "border-t border-rule"]}>
+              <dt class="md:col-span-3 lg:col-span-2 text-[13px] text-ink-faint md:pt-1">{set.group}</dt>
+              <dd class="md:col-span-9 lg:col-span-10 m-0">
+                <ul class="flex flex-wrap gap-1.5 m-0 p-0 list-none">
+                  {set.items.map((item) => <li class:list={["chip", "plain" in set && set.plain && "chip-plain"]}><TechIcon name={item} />{item}</li>)}
+                </ul>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a href="/cv/" class="btn btn-secondary btn-sm">View CV<ArrowIcon /></a>
+        </div>
+      </section>
     </div>
   </FramedSection>
 </Base>
