@@ -57,8 +57,8 @@ const bigIdea = [
   {
     title: "Leading the project",
     points: [
-      "Led the platform's rebuild as its primary developer: one Laravel, React and TypeScript app used in secondary schools across Ireland by students, teachers, mentors, partner companies and programme staff. Launched in August 2026, eight months from first commit. Own its architecture, data model and deployment.",
-      "Managed three external suppliers: a design agency, its front-end contractor and a development firm. Made the final technical calls and reviewed all deliverables against coding standards I authored. Worked through each design with the agency and took their suggestions on board.",
+      "Led the platform's rebuild as its primary developer: one Laravel, React and TypeScript app for students, teachers, mentors, partner companies and programme staff. Launched in August 2026, eight months from first commit, and as of December 2026 used by about 1,100 students, 57 teachers and 110 mentors from 14 partner companies, in 33 secondary schools across Ireland. Own its architecture, data model and deployment.",
+      "Technical lead for the platform's Pobal-funded external teams: a development firm, a design agency and its front-end contractor. Set their technical direction and the coding standards they worked to, reviewed everything they delivered, and made the final technical calls. Worked through each design with the agency and took their suggestions on board.",
       "Built the CI pipeline that lets other developers ship safely. About 1,200 tests run in GitHub Actions on every pull request, and the build fails if a new admin page has no permission rule.",
       "Author technical specifications for developers and designers, and technical reporting for the board. Train staff and users on the platform, and am developing SOPs for independent operation.",
       "Worked through features and requirements with teachers and programme staff, starting from their pain points, such as classroom dynamics and student engagement.",
@@ -83,7 +83,7 @@ const bigIdea = [
   {
     title: "Responsible AI",
     points: [
-      "Use Claude Code agents for code, tests, documentation and code review, with no access to student data. All AI output passes the test suite and personal review before merge. Run models locally where privacy matters (see Shot In The Dark).",
+      "Use Claude Code agents for code, tests, documentation and code review, with no access to student data. All AI output passes the test suite and personal review before merge.",
     ],
   },
 ];
@@ -118,7 +118,7 @@ export interface Study {
 
 export const cv = {
   /** Shown as "Updated" on /cv/. Bump it when the content changes. */
-  updated: "2026-12-01",
+  updated: "2026-12-08",
 
   /** The line under the name on paper: title, what I do, where. */
   headline: "Lead Developer · Full-stack web platforms, from scoping to live · Ireland",
@@ -131,7 +131,7 @@ export const cv = {
       how I use AI. No "I" or "my": the CV's profile convention. The role's
       own section tells the rest. */
   summary: [
-    "Lead developer working across web platforms, Linux infrastructure and native desktop apps. Led the build of The B!G Idea's award-winning education platform, owning its architecture and delivery, and managing its external suppliers. Set technical direction, own release scope, and decide the platform's approach to data minimisation. Translate technical work for staff, schools and the board. Use AI agents daily under defined guardrails, with all output reviewed before merge. Maintain open-source Rust tools for the Linux desktop.",
+    "Lead developer working across web platforms, Linux infrastructure and native desktop apps. Led the build of The B!G Idea's award-winning education platform, owning its architecture and delivery, and leading the external teams that worked on it. Set technical direction, own release scope, and decide the platform's approach to data minimisation. Translate technical work for staff, schools and the board. Use Claude Code agents daily for code, tests and review, and local models where data must stay private, with all output reviewed before merge. Built open-source Rust tools for the Linux desktop.",
   ],
 
   experience: [
@@ -220,12 +220,13 @@ export const cv = {
     { group: "Data", items: ["PostgreSQL", "MySQL", "Redis"] },
     { group: "Infrastructure", items: ["Linux", "Docker", "AWS", "GitHub Actions"] },
     { group: "Practices", plain: true, items: ["CI/CD", "Automated testing", "Code review", "Data modelling", "Technical documentation", "Safeguarding", "Security hardening"] },
-    { group: "AI", items: ["Claude Code", "Ollama and local models"] },
+    { group: "AI", items: ["Claude Code", "Claude API", "Ollama and local models"] },
   ],
 
   /** Personal projects, in this order, each as one line on what it shows.
       The B!G Idea platform isn't here: it's the first role. */
   projects: [
+    { slug: "sift", line: "AI ticket triage with three Claude models, in Laravel, React and Postgres. Sonnet follows urgent tickets through errors, blame and diffs to the faulty line of code. On unseen tickets it sorted 75 to 88% fully correctly, against 8 to 47% for keyword rules." },
     { slug: "cosmic-ext-control-center", line: "A control centre for the COSMIC desktop, written in Rust and packaged for Arch, Debian and Fedora. Six releases in five weeks, driven largely by user-reported issues." },
     { slug: "cosmic-toys", line: "A PowerToys-style toolbox for COSMIC, in Rust. Began as a colour picker to fill a gap in the desktop." },
     { slug: "shot-in-the-dark", line: "Renames screenshots using a vision model on my own GPU, so the images never leave my machine." },

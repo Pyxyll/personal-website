@@ -41,7 +41,7 @@ export const approach = {
     {
       title: "Write the rules down.",
       body:
-        "Three external suppliers worked on the platform with me, from coding standards I wrote. I made the final technical calls and reviewed everything they sent, and worked through each design with the agency. The build also fails if an admin page has no permission rule, so nobody has to remember to add one.",
+        "Three external teams worked on the platform with me, to coding standards I wrote, and I was their technical lead. I made the final technical calls and reviewed everything they sent, and worked through each design with the agency. The build also fails if an admin page has no permission rule, so nobody has to remember to add one.",
     },
     {
       title: "Check what AI writes.",
