@@ -6,7 +6,7 @@ category: "AI"
 role: "Solo"
 publishedAt: 2026-12-08
 featured: 2
-stack: ["Laravel", "React", "TypeScript", "PostgreSQL", "Claude API", "Docker"]
+stack: ["Laravel", "React", "TypeScript", "PostgreSQL", "Claude API", "ElevenLabs API", "Docker"]
 url: "https://sift.dylancollins.me"
 repo: "https://github.com/Pyxyll/sift"
 ---
@@ -60,6 +60,34 @@ tickets written after the prompt was tuned.
 
 Every run, every miss and every change between runs is written up in the
 project's evaluation log, which is in the repository.
+
+## Tickets by phone
+
+Support doesn't only arrive typed, so Larkspur has a phone line. I wrote six
+support calls, each with the answer triage should reach, and voiced them with
+ElevenLabs as two-person calls. I designed the three voices with ElevenLabs, so
+none of them belongs to a real person.
+
+On the demo you can start a call and listen in. When it ends, ElevenLabs Scribe
+transcribes the recording and labels who was the support agent and who was the
+customer. Code turns the transcript into a ticket, and from there it goes
+through the same steps as a typed one.
+
+Because the calls come from scripts, I could measure the phone step.
+
+- Scribe gave every turn to the right speaker in all six calls and got 87 to
+  99% of the words right. Most slips were names and numbers: "Ciara" came out
+  as "Kira".
+- Scribe writes a phone number read out loud as words, and my redaction only
+  caught digits. The first transcript showed the gap, and redaction now
+  catches both.
+- Triage got two of the six calls fully right. Three of the four misses rated
+  the call as more urgent or more serious than my label, such as P1 where I'd
+  said P2. Two of those labels are arguable: a former instructor who can still
+  see members' phone numbers may well be a security issue.
+- Three calls describe faults planted in Larkspur's code. Sonnet found the
+  cause in all three and cited the faulty lines in two. For the call about an
+  instructor who left, it found no fault and said so.
 
 ## What it isn't
 
